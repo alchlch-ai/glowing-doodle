@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서류 검토 체크리스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #5b6470;
+    --line: #dfe3e8;
+    --accent: #1f5fbf;
+    --accent-soft: #e7effb;
+    --done: #8a929c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c;
+      --card: #1e2227;
+      --text: #e6e8eb;
+      --muted: #9aa3ad;
+      --line: #333a42;
+      --accent: #6ea2ef;
+      --accent-soft: #23324a;
+      --done: #6b737c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px;
+  }
+  .meta label { font-size: .85rem; color: var(--muted); display: block; }
+  input[type=text], input[type=date], textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button {
+    font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .progress { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .count { font-size: .9rem; color: var(--muted); min-width: 90px; text-align: right; }
+  section.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px 10px; margin-bottom: 12px;
+  }
+  section.group h2 { font-size: 1.05rem; margin: 10px 0 6px; }
+  .item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
+  .item:first-of-type { border-top: 0; }
+  .item input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+  .item label { cursor: pointer; }
+  .item small { display: block; color: var(--muted); }
+  .item.checked label { color: var(--done); text-decoration: line-through; }
+  .memo { margin-top: 12px; }
+  .memo textarea { min-height: 110px; resize: vertical; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .actions button {
+    font: inherit; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media print {
+    .tabs, .actions, .progress { display: none; }
+    body { background: #fff; color: #000; }
+    section.group, .meta { border-color: #999; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>서류 검토 체크리스트</h1>
+  <p class="sub">공문, 기술검토의견서, 설계도서를 검토할 때 빠뜨리기 쉬운 항목을 확인합니다. 체크한 내용은 이 브라우저에 자동 저장됩니다.</p>
+
+  <div class="meta">
+    <div><label for="docTitle">문서명</label><input type="text" id="docTitle" data-save placeholder="예: ○○도로 확장공사 실시설계"></div>
+    <div><label for="docNo">문서번호</label><input type="text" id="docNo" data-save placeholder="예: 건설과-1234"></div>
+    <div><label for="reviewer">검토자</label><input type="text" id="reviewer" data-save></div>
+    <div><label for="reviewDate">검토일</label><input type="date" id="reviewDate" data-save></div>
+  </div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="progress"><div class="bar"><span id="bar"></span></div><div class="count" id="count"></div></div>
+  <div id="list"></div>
+
+  <div class="memo">
+    <label for="memo"><strong>검토 의견 메모</strong></label>
+    <textarea id="memo" data-save placeholder="보완 요청 사항, 확인 필요 사항 등을 적어 두세요."></textarea>
+  </div>
+
+  <div class="actions">
+    <button class="primary" type="button" onclick="window.print()">인쇄 / PDF 저장</button>
+    <button type="button" id="resetTab">현재 탭 체크 초기화</button>
+    <button type="button" id="resetAll">전체 초기화</button>
+  </div>
+</main>
+
+<script>
+const DATA = {
+  official: {
+    name: "공문",
+    groups: [
+      { title: "형식 요건", items: [
+        ["문서번호와 시행일자가 정확히 기재되었는가", "생산등록번호, 시행일자, 접수번호 확인"],
+        ["수신자와 경유 기관이 올바른가", "수신처 누락, 오기 여부"],
+        ["제목이 내용을 한눈에 알 수 있게 작성되었는가", ""],
+        ["관련 근거(법령, 상급 공문 등)가 표시되었는가", "\"관련: ○○과-1234(2026. 11. 1.)\" 형식"],
+        ["항목 기호가 순서대로 쓰였는가", "1. → 가. → 1) → 가) → (1) → (가)"],
+        ["끝 표시(\"끝.\")가 있는가", "붙임이 있으면 붙임 다음에 표시"]
+      ]},
+      { title: "내용", items: [
+        ["요청 사항과 회신 기한이 분명한가", ""],
+        ["날짜·금액·수량 표기가 정확한가", "날짜는 \"2026. 12. 2.\" 형식, 금액은 아라비아 숫자와 한글 병기"],
+        ["맞춤법과 띄어쓰기, 표준어를 지켰는가", ""],
+        ["개인정보나 비공개 정보가 노출되지 않았는가", "주민등록번호, 연락처 등"]
+      ]},
+      { title: "붙임과 결재", items: [
+        ["붙임 문서명과 부수가 본문과 일치하는가", ""],
+        ["붙임 파일이 실제로 첨부되었는가", ""],
+        ["결재선과 협조 부서가 적정한가", ""],
+        ["공개 구분(공개, 부분공개, 비공개)이 적절한가", ""]
+      ]}
+    ]
+  },
+  opinion: {
+    name: "기술검토의견서",
+    groups: [
+      { title: "검토 범위와 근거", items: [
+        ["검토 대상과 범위가 명확히 기재되었는가", "대상 사업명, 위치, 규모"],
+        ["적용 기준(법령, 설계기준, 표준시방서)이 최신판인가", "KDS, KCS 개정 이력 확인"],
+        ["검토에 사용한 자료 목록이 있는가", "도면, 계산서, 보고서 등"]
+      ]},
+      { title: "검토 의견", items: [
+        ["의견마다 근거 조항이나 계산 결과가 제시되었는가", ""],
+        ["지적 사항과 권고 사항이 구분되어 있는가", "필수 보완 / 권고 / 참고"],
+        ["보완 방법이 구체적으로 제시되었는가", ""],
+        ["수치·단위·계산 결과가 원자료와 일치하는가", ""],
+        ["안전, 환경, 민원 등 파급 영향을 검토했는가", ""]
+      ]},
+      { title: "결론과 마무리", items: [
+        ["종합 의견(적정, 조건부 적정, 부적정)이 분명한가", ""],
+        ["이전 검토 의견의 조치 결과를 확인했는가", "재검토인 경우"],
+        ["검토자 소속, 성명, 서명이 있는가", ""],
+        ["용어와 표기가 문서 전체에서 일관되는가", ""]
+      ]}
+    ]
+  },
+  design: {
+    name: "설계도서",
+    groups: [
+      { title: "도서 구성", items: [
+        ["설계도서 목록과 실제 도서가 일치하는가", "도면, 시방서, 내역서, 계산서, 보고서"],
+        ["도면 번호, 축척, 개정 이력이 표기되었는가", ""],
+        ["설계자·검토자 날인이 되어 있는가", ""]
+      ]},
+      { title: "도면과 시방서", items: [
+        ["평면도, 종단도, 횡단도 사이 치수와 표고가 일치하는가", ""],
+        ["상세도와 일반도의 규격이 일치하는가", ""],
+        ["시방서의 자재 규격과 도면 표기가 일치하는가", ""],
+        ["관련 공종(토목, 건축, 전기, 기계) 간 간섭이 없는가", ""]
+      ]},
+      { title: "수량과 내역", items: [
+        ["수량산출서와 도면 수량이 일치하는가", ""],
+        ["내역서 단가 적용 기준(표준품셈, 물가자료)이 적정한가", ""],
+        ["누락되거나 중복된 공종이 없는가", ""]
+      ]},
+      { title: "구조와 안전", items: [
+        ["구조계산서의 하중 조건과 설계 기준이 적정한가", ""],
+        ["가설 구조물과 시공 중 안전 대책이 반영되었는가", ""],
+        ["설계안전성검토(DFS) 대상 여부를 확인했는가", ""],
+        ["인허가 조건과 관계기관 협의 결과가 반영되었는가", ""]
+      ]}
+    ]
+  }
+};
+
+const KEY = "docs-review-checklist-v1";
+let state = { tab: "official", checks: {}, fields: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const tabsEl = document.getElementById("tabs");
+const listEl = document.getElementById("list");
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  for (const [id, doc] of Object.entries(DATA)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.role = "tab"; b.textContent = doc.name;
+    b.setAttribute("aria-selected", id === state.tab);
+    b.onclick = () => { state.tab = id; save(); renderTabs(); renderList(); };
+    tabsEl.appendChild(b);
+  }
+}
+
+function renderList() {
+  const doc = DATA[state.tab];
+  listEl.innerHTML = "";
+  doc.groups.forEach((g, gi) => {
+    const sec = document.createElement("section");
+    sec.className = "group";
+    const h = document.createElement("h2"); h.textContent = g.title; sec.appendChild(h);
+    g.items.forEach(([text, hint], ii) => {
+      const id = `${state.tab}-${gi}-${ii}`;
+      const row = document.createElement("div"); row.className = "item";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = id;
+      cb.checked = !!state.checks[id];
+      const lb = document.createElement("label"); lb.htmlFor = id; lb.textContent = text;
+      if (hint) { const sm = document.createElement("small"); sm.textContent = hint; lb.appendChild(sm); }
+      row.classList.toggle("checked", cb.checked);
+      cb.onchange = () => { state.checks[id] = cb.checked; row.classList.toggle("checked", cb.checked); save(); updateProgress(); };
+      row.append(cb, lb); sec.appendChild(row);
+    });
+    listEl.appendChild(sec);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const doc = DATA[state.tab];
+  let total = 0, done = 0;
+  doc.groups.forEach((g, gi) => g.items.forEach((_, ii) => { total++; if (state.checks[`${state.tab}-${gi}-${ii}`]) done++; }));
+  document.getElementById("bar").style.width = (total ? done / total * 100 : 0) + "%";
+  document.getElementById("count").textContent = `${done} / ${total} 완료`;
+}
+
+document.querySelectorAll("[data-save]").forEach(el => {
+  el.value = state.fields[el.id] || "";
+  el.oninput = () => { state.fields[el.id] = el.value; save(); };
+});
+
+document.getElementById("resetTab").onclick = () => {
+  for (const k of Object.keys(state.checks)) if (k.startsWith(state.tab + "-")) delete state.checks[k];
+  save(); renderList();
+};
+document.getElementById("resetAll").onclick = () => {
+  state.checks = {}; state.fields = {}; save();
+  document.querySelectorAll("[data-save]").forEach(el => el.value = "");
+  renderList();
+};
+
+renderTabs();
+renderList();
+</script>
+</body>
+</html>
