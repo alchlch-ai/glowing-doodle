@@ -23,7 +23,9 @@
 
 ```
 glowing-doodle/
-└── README.md   # 지금 보고 있는 문서
+├── README.md              # 지금 보고 있는 문서
+└── docs-review/
+    └── index.html         # 공문·기술검토의견서·설계도서 검토 체크리스트
 ```
 
 새 파일이 추가되면 이 구조도 함께 갱신합니다.
@@ -45,6 +47,7 @@ cd glowing-doodle
 | 날짜 | 내용 |
 | --- | --- |
 | 2026-11-28 | 저장소 생성 및 README 정리 |
+| 2026-12-02 | 서류 검토 체크리스트 페이지(`docs-review/index.html`) 추가 |
 
 ## 👤 만든 사람
 
