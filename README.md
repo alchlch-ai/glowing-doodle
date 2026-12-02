@@ -21,7 +21,7 @@
 
 ## 🗂 저장소 구조
 
-```
+```text
 glowing-doodle/
 └── README.md   # 지금 보고 있는 문서
 ```

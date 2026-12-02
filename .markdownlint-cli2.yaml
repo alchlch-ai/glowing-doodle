@@ -1,0 +1,5 @@
+# 마크다운 형식 점검 설정 (markdownlint-cli2)
+config:
+  default: true
+  # 한글 문장은 줄 길이 제한(80자)과 맞지 않아 끕니다.
+  MD013: false
