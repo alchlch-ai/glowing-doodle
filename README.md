@@ -24,6 +24,7 @@
 ```
 glowing-doodle/
 ├── journals/   # 현장 방문 업무일지
+├── templates/  # 업무일지 양식, 회사 로고, Word 생성 스크립트
 └── README.md   # 지금 보고 있는 문서
 ```
 
