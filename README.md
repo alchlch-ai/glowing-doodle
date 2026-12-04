@@ -23,7 +23,12 @@
 
 ```
 glowing-doodle/
-└── README.md   # 지금 보고 있는 문서
+├── README.md          # 지금 보고 있는 문서
+└── excel-graph/       # 가계부 엑셀·그래프 자동화 (사용법은 폴더 안 README 참고)
+    ├── analyze.py     # 파일을 읽어 그래프와 요약 엑셀을 만드는 스크립트
+    ├── make_sample.py # 연습용 예시 데이터 생성
+    ├── sample/        # 예시 가계부 CSV
+    └── examples/      # 예시 실행 결과(그래프, 요약.xlsx)
 ```
 
 새 파일이 추가되면 이 구조도 함께 갱신합니다.
@@ -45,6 +50,7 @@ cd glowing-doodle
 | 날짜 | 내용 |
 | --- | --- |
 | 2026-11-28 | 저장소 생성 및 README 정리 |
+| 2026-12-04 | [가계부 엑셀·그래프 자동화](excel-graph/) 추가 |
 
 ## 👤 만든 사람
 
